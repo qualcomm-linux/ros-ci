@@ -279,7 +279,7 @@ runs:
           [ -f "$DSC_FILE" ] || { echo "ERROR: .dsc not found after gbp buildpackage -S"; exit 1; }
           echo "ℹ️ Source package ready: $DSC_FILE"
 
-          sbuild --no-clean-source \
+          sbuild --chroot-mode=unshare --no-clean-source \
                  --host=arm64 \
                  --build=${BUILD_ARCH} \
                  --arch-all \

@@ -8,7 +8,7 @@ description: |
 on:
   workflow_call:
     inputs:
-      qli-ci-ref:
+      ros-ci-ref:
         description: The ref name that was used to invoke this reusable workflow
         type: string
         required: true
@@ -111,13 +111,13 @@ jobs:
       force_docker_build: ${{ steps.resolve.outputs.force_docker_build }}
       suite: ${{ steps.resolve.outputs.suite }}
     steps:
-      - name: Checkout qli-ci scripts
+      - name: Checkout ros-ci scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: qualcomm-linux/qli-ci
-          ref: ${{ inputs.qli-ci-ref }}
+          repository: qualcomm-linux/ros-ci
+          ref: ${{ inputs.ros-ci-ref }}
           token: ${{ secrets.DEB_PKG_BOT_CI_TOKEN }}
-          path: qli-ci
+          path: ros-ci
           persist-credentials: false
 
       - name: Resolve family and suite from branch
@@ -131,7 +131,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          RESOLVER_SCRIPT="${GITHUB_WORKSPACE}/qli-ci/scripts/resolve_branch_family_suite.sh"
+          RESOLVER_SCRIPT="${GITHUB_WORKSPACE}/ros-ci/scripts/resolve_branch_family_suite.sh"
 
           parse_resolved_values() {
             local resolved_kv="$1"
@@ -219,13 +219,13 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - name: Checkout qli-ci
+      - name: Checkout ros-ci
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: qualcomm-linux/qli-ci
-          ref: ${{ inputs.qli-ci-ref }}
+          repository: qualcomm-linux/ros-ci
+          ref: ${{ inputs.ros-ci-ref }}
           token: ${{ secrets.DEB_PKG_BOT_CI_TOKEN }}
-          path: qli-ci
+          path: ros-ci
           fetch-depth: 1
           sparse-checkout: |
             .github
@@ -255,8 +255,8 @@ jobs:
       - name: Build Debian Packages
         # Deliberately not using $/ here: it would resolve against the ref
         # this workflow itself was invoked at, instead of the qli-ci
-        # checkout at inputs.qli-ci-ref, breaking that decoupling.
-        uses: ./qli-ci/.github/actions/build_package # zizmor: ignore[self-repository]
+        # checkout at inputs.ros-ci-ref, breaking that decoupling.
+        uses: ./ros-ci/.github/actions/build_package # zizmor: ignore[self-repository]
         with:
           suite: ${{ needs.resolve.outputs.suite }}
           pkg-dir: package-repo
@@ -267,7 +267,7 @@ jobs:
       - name: Run ABI (Application Binary Interface) Check
         if: ${{ inputs.run-abi-checker }}
         # See rationale above.
-        uses: ./qli-ci/.github/actions/abi_checker # zizmor: ignore[self-repository]
+        uses: ./ros-ci/.github/actions/abi_checker # zizmor: ignore[self-repository]
         with:
           apt-repository: "deb [arch=arm64 trusted=yes] https://qartifactory-edge.qualcomm.com/artifactory/qsc-deb-releases ${{ needs.resolve.outputs.suite }} main"
 
@@ -311,12 +311,12 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Checkout qli-ci helpers
+      - name: Checkout ros-ci helpers
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: qualcomm-linux/qli-ci
-          ref: ${{ inputs.qli-ci-ref }}
-          path: qli-ci
+          repository: qualcomm-linux/ros-ci
+          ref: ${{ inputs.ros-ci-ref }}
+          path: ros-ci
           fetch-depth: 1
           sparse-checkout: |
             lib
@@ -327,8 +327,8 @@ jobs:
         with:
           ref: ${{ inputs.debian-ref }}
           path: srcpkg
-          # Shallow on purpose, as in debusine.yml: qli-ci/lib/prepare-release
-          # only needs HEAD, and qli-ci/lib/generate-source-package fetches
+          # Shallow on purpose, as in debusine.yml: ros-ci/lib/prepare-release
+          # only needs HEAD, and ros-ci/lib/generate-source-package fetches
           # the pristine-tar branch and the one upstream tag gbp needs from
           # origin itself, so full history and all tags would only slow down
           # large repos. Keep credentials for those fetches.
@@ -343,7 +343,7 @@ jobs:
         run: |
           set -ex
           echo "::group::Prepare release"
-          SUITE="$SUITE_INPUT" qli-ci/lib/prepare-release
+          SUITE="$SUITE_INPUT" ros-ci/lib/prepare-release
           echo "::endgroup::"
 
       - name: Generate source package
@@ -353,7 +353,7 @@ jobs:
           DEBUSINE_ASSEMBLE_ORIG: ${{ inputs.assemble-orig }}
         run: |
           set -ex
-          SUITE="$SUITE_INPUT" qli-ci/lib/generate-source-package
+          SUITE="$SUITE_INPUT" ros-ci/lib/generate-source-package
 
       - name: Build in Debusine
         id: prepare-debusine
@@ -369,9 +369,9 @@ jobs:
           SUITE: ${{ needs.resolve.outputs.suite }}
         run: |
           set -euxo pipefail
-          qli-ci/lib/build
+          ros-ci/lib/build
 
-          # qli-ci/lib/build now writes directly to $GITHUB_OUTPUT.
+          # ros-ci/lib/build now writes directly to $GITHUB_OUTPUT.
           # Keep compatibility with older behavior that wrote a local "output" file.
           workspace="$(sed -n 's/^workspace=//p' "$GITHUB_OUTPUT" | tail -n 1 || true)"
           if [[ -z "${workspace}" && -f output ]]; then
@@ -450,13 +450,13 @@ jobs:
             exit 1
           fi
 
-      - name: Checkout qli-ci helpers
+      - name: Checkout ros-ci helpers
         if: ${{ needs.resolve.outputs.family == 'debian' && needs.resolve.outputs.force_docker_build != 'true' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: qualcomm-linux/qli-ci
-          ref: ${{ inputs.qli-ci-ref }}
-          path: qli-ci
+          repository: qualcomm-linux/ros-ci
+          ref: ${{ inputs.ros-ci-ref }}
+          path: ros-ci
           fetch-depth: 1
           sparse-checkout: |
             lib
@@ -484,7 +484,7 @@ jobs:
         run: |
           set -euxo pipefail
 
-          qli-ci/lib/generate-apt-config
+          ros-ci/lib/generate-apt-config
           install -d /etc/apt/keyrings /etc/apt/sources.list.d /etc/apt/auth.conf.d
           install -m 0644 debusine-ci.sources /etc/apt/sources.list.d/debusine-ci.sources
           install -m 0600 debusine-ci-auth.conf /etc/apt/auth.conf.d/debusine-ci-auth.conf

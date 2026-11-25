@@ -545,6 +545,8 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p build-area
+          echo "==== check docker-build-area.tgz file list ===="
+          tar tvf docker-build-area.tgz
           tar -C build-area -xzf docker-build-area.tgz
 
       - name: Validate installability from Docker build artifacts

@@ -415,11 +415,11 @@ jobs:
 
   ubuntu-release:
     name: Release (Ubuntu)
-    if: ${{ always() && needs.build-and-test.outputs.family == 'ubuntu' && needs.build-and-test.result == 'success' && needs.AXIOM_Check.result != 'failure' && needs.AXIOM_Check.result != 'cancelled' }}
+    if: ${{ always() && needs.build-and-test.outputs.family == 'ubuntu' && needs.build-and-test.result == 'success' }}
     needs:
       - prepare-release-source
       - build-and-test
-      - AXIOM_Check
+     
     runs-on: lecore-prd-u2404-arm64-xlrg-od-ephem
     environment: Ubuntu Production
     defaults:

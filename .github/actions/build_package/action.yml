@@ -279,11 +279,18 @@ runs:
           [ -f "$DSC_FILE" ] || { echo "ERROR: .dsc not found after gbp buildpackage -S"; exit 1; }
           echo "ℹ️ Source package ready: $DSC_FILE"
 
-          sbuild --no-clean-source \
+          echo "======== ls /root/.cache/sbuild/"  `ls /root/.cache/sbuild`
+          echo "===== cat /root/.config/sbuild/config.pl" `cat /root/.config/sbuild/config.pl`
+          echo "===== whoami" `whoami`
+          
+          sbuild --chroot-mode=unshare --no-clean-source \
                  --host=arm64 \
                  --build=${BUILD_ARCH} \
                  --arch-all \
                  --dist=${INPUTS_SUITE} \
+                 --extra-repository="deb [trusted=yes arch=arm64] http://ppa.launchpadcontent.net/ubuntu-qcom-iot/qcom-ppa/ubuntu noble main"  \
+                 --extra-repository="deb [trusted=yes arch=arm64] http://ppa.launchpadcontent.net/ubuntu-qcom-iot/qirp/ubuntu noble main"  \
+                 --extra-repository="deb [arch=arm64 trusted=yes] http://packages.ros.org/ros2/ubuntu noble main" \
                  $lintian_flag \
                  --build-dir "$BUILD_DIR_ABS" \
                  --build-dep-resolver=apt \

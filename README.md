@@ -1,11 +1,9 @@
-# qli-ci
+# ros-ci
+ROS CI/workflow repository, fork from qualcomm-linux/qli-ci
 
-Shared CI/workflow repository for Qualcomm Linux `pkg-*` package repositories.
+Shared CI/workflow repository for Qualcomm Linux pkg-* package repositories.
 
-`qli-ci` is the split-out home for package reusable workflows and helper scripts
-that were historically maintained in `qcom-build-utils`.
-It is now the sole source of package lifecycle reusable workflows and package
-workflow templates for Qualcomm Linux `pkg-*` repositories.
+qli-ci is the split-out home for package reusable workflows and helper scripts that were historically maintained in qcom-build-utils. It is now the sole source of package lifecycle reusable workflows and package workflow templates for Qualcomm Linux pkg-* repositories.
 
 ## Repository Scope
 

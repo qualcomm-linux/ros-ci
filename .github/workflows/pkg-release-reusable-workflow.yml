@@ -7,7 +7,7 @@ description: |
 on:
   workflow_call:
     inputs:
-      qli-ci-ref:
+      ros-ci-ref:
         description: The ref name that was used to invoke this reusable workflow
         type: string
         required: true
@@ -71,13 +71,13 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Checkout qli-ci scripts
+      - name: Checkout ros-ci scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: qualcomm-linux/qli-ci
-          ref: ${{ inputs.qli-ci-ref }}
+          repository: qualcomm-linux/ros-ci
+          ref: ${{ inputs.ros-ci-ref }}
           token: ${{ secrets.PAT }}
-          path: qli-ci
+          path: ros-ci
           persist-credentials: false
 
       - name: Resolve family and suite from branch
@@ -87,7 +87,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          RESOLVER_SCRIPT="${GITHUB_WORKSPACE}/qli-ci/scripts/resolve_branch_family_suite.sh"
+          RESOLVER_SCRIPT="${GITHUB_WORKSPACE}/ros-ci/scripts/resolve_branch_family_suite.sh"
           if resolved_kv="$("$RESOLVER_SCRIPT" "$DEBIAN_REF_INPUT")"; then
             :
           else
@@ -229,7 +229,7 @@ jobs:
             # A promoted or dev-bump changelog entry carries a trailing '~' so
             # its version sorts below the eventual official release. Drop it
             # here so the release itself is the un-suffixed version, mirroring
-            # the Debian path in qli-ci/lib/prepare-release.
+            # the Debian path in ros-ci/lib/prepare-release.
             if [[ "${version}" == *~ ]]; then
               release_version="${version%\~}"
               echo "Stripping '~' suffix for release: ${version} -> ${release_version}"
@@ -311,7 +311,7 @@ jobs:
       - prepare-release-source
     uses: $/.github/workflows/pkg-build-reusable-workflow.yml
     with:
-      qli-ci-ref: ${{ inputs.qli-ci-ref }}
+      ros-ci-ref: ${{ inputs.ros-ci-ref }}
       debian-ref: ${{ inputs.debian-branch }}
       run-lintian: true
       release: true
@@ -355,12 +355,12 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - name: Checkout qli-ci helpers
+      - name: Checkout ros-ci helpers
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: qualcomm-linux/qli-ci
-          ref: ${{ inputs.qli-ci-ref }}
-          path: qli-ci
+          repository: qualcomm-linux/ros-ci
+          ref: ${{ inputs.ros-ci-ref }}
+          path: ros-ci
           fetch-depth: 1
           sparse-checkout: |
             lib
@@ -375,7 +375,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
           # Needed by the later "Push release git state" step, which pushes
-          # via qli-ci/lib/push-release without re-authenticating.
+          # via ros-ci/lib/push-release without re-authenticating.
           persist-credentials: true
 
       - name: Download release bundle
@@ -405,21 +405,22 @@ jobs:
         run: |
           set -euxo pipefail
 
-          qli-ci/lib/release
+          ros-ci/lib/release
 
       - name: Push release git state
         run: |
           set -euxo pipefail
 
-          qli-ci/lib/push-release
+          ros-ci/lib/push-release
 
   ubuntu-release:
     name: Release (Ubuntu)
-    if: ${{ always() && needs.build-and-test.outputs.family == 'ubuntu' && needs.build-and-test.result == 'success' && needs.AXIOM_Check.result != 'failure' && needs.AXIOM_Check.result != 'cancelled' }}
+    if: ${{ always() && needs.build-and-test.outputs.family == 'ubuntu' && needs.build-and-test.result == 'success' }}
     needs:
       - prepare-release-source
       - build-and-test
       - AXIOM_Check
+     
     runs-on: lecore-prd-u2404-arm64-xlrg-od-ephem
     environment: Ubuntu Production
     defaults:

@@ -33,4 +33,4 @@ qli-ci is the split-out home for package reusable workflows and helper scripts t
 
 ## License
 
-This repository is licensed under the terms in [LICENSE.txt](./LICENSE.txt).
+This repository is licensed under the BSD-3-Clause.See [LICENSE.txt](./LICENSE.txt) for the full license text.
